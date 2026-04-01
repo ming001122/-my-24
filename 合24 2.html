@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>合24遊戲</title>
+    <style>
+        /* CSS 樣式: v5 - 立體按鈕與星星標題 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 95vh;
+        }
+
+        #game-container {
+            width: 95%;
+            max-width: 380px;
+            padding: 20px;
+            border-radius: 12px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 5px solid purple;
+        }
+
+        #title-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        /* 【新增】標題旁星星的樣式 */
+        .title-star {
+            font-size: 24px;
+            color: orange;
+            /* 讓星星不會被選取 */
+            user-select: none;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            margin: 0;
+        }
+
+        #question-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0056b3;
+            background-color: #e9f5ff;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #b3d7ff;
+        }
+        #expression-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 8px;
+            font-size: 20px;
+            text-align: right;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        #button-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px; /* 加大一點間距讓陰影更清楚 */
+        }
+
+        /* 【更新】按鈕的通用立體樣式 */
+        .calc-button, .action-button {
+            padding: 10px 0;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            border-width: 1px;
+            border-style: solid;
+            position: relative; /* 為了按壓效果 */
+            transition: top 0.05s ease, box-shadow 0.05s ease; /* 按壓動畫 */
+        }
+        
+        /* 【更新】計算按鈕的顏色和立體效果 */
+        .calc-button {
+            background-color: #f8f9fa;
+            border-color: #b0b0b0;
+            color: #333;
+            box-shadow: 0px 4px 0px 0px #c8c8c8;
+        }
+        /* 【更新】計算按鈕被按下時的樣式 */
+        .calc-button:active {
+            top: 4px; /* 向下移動 */
+            box-shadow: 0px 0px 0px 0px #c8c8c8; /* 移除陰影 */
+        }
+
+        .calc-button.operator {
+            background-color: #e9ecef;
+            box-shadow: 0px 4px 0px 0px #b0b0b0;
+        }
+        .calc-button.operator:active {
+            top: 4px;
+            box-shadow: 0px 0px 0px 0px #b0b0b0;
+        }
+        
+        #action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* 【更新】功能按鈕的立體效果 */
+        .action-button {
+            padding: 12px 0;
+        }
+
+        #submit-btn {
+            background-color: #28a745;
+            border-color: #1c7430;
+            color: white;
+            box-shadow: 0px 4px 0px 0px #1c7430;
+        }
+        #submit-btn:active {
+            top: 4px;
+            box-shadow: 0px 0px 0px 0px #1c7430;
+        }
+
+        #next-btn {
+            background-color: #007bff;
+            border-color: #0056b3;
+            color: white;
+            box-shadow: 0px 4px 0px 0px #0056b3;
+        }
+        #next-btn:active {
+            top: 4px;
+            box-shadow: 0px 0px 0px 0px #0056b3;
+        }
+        
+        #feedback-area {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #0056b3;
+            min-height: 22px;
+        }
+        #solution-area {
+            background-color: #f8f9fa;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            padding: 8px;
+        }
+        #solution-area h3 {
+            margin: 0 0 8px 0;
+            font-size: 13px;
+            text-align: center;
+            font-style: italic;
+            color: #555;
+        }
+        #solution-text {
+            font-size: 13px;
+            font-weight: bold;
+            color: #28a745;
+            text-align: center;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <div id="title-container">
+            <!-- 【更新】用星星 Span 取代圖片 -->
+            <span class="title-star">★</span>
+            <h1>合24 (TCCPSWKE)</h1>
+            <span class="title-star">★</span>
+        </div>
+        
+        <div id="question-display"></div>
+        <input type="text" id="expression-input" readonly>
+        
+        <div id="button-grid">
+            <button class="calc-button" onclick="onButtonPress('7')">7</button>
+            <button class="calc-button" onclick="onButtonPress('8')">8</button>
+            <button class="calc-button" onclick="onButtonPress('9')">9</button>
+            <button class="calc-button operator" onclick="onButtonPress('(')">(</button>
+            <button class="calc-button operator" onclick="onButtonPress(')')">)</button>
+            <button class="calc-button" onclick="onButtonPress('4')">4</button>
+            <button class="calc-button" onclick="onButtonPress('5')">5</button>
+            <button class="calc-button" onclick="onButtonPress('6')">6</button>
+            <button class="calc-button operator" onclick="onButtonPress('×')">×</button>
+            <button class="calc-button operator" onclick="onButtonPress('÷')">÷</button>
+            <button class="calc-button" onclick="onButtonPress('1')">1</button>
+            <button class="calc-button" onclick="onButtonPress('2')">2</button>
+            <button class="calc-button" onclick="onButtonPress('3')">3</button>
+            <button class="calc-button operator" onclick="onButtonPress('+')">+</button>
+            <button class="calc-button operator" onclick="onButtonPress('-')">-</button>
+            <button class="calc-button" onclick="onButtonPress('0')">0</button>
+            <button class="calc-button" onclick="onButtonPress(' ')">空格</button>
+            <button class="calc-button operator" onclick="onButtonPress('C')">C</button>
+            <button class="calc-button operator" onclick="onButtonPress('←')">←</button>
+        </div>
+        
+        <div id="action-buttons">
+            <button class="action-button" id="submit-btn" onclick="checkAnswer()">確定</button>
+            <button class="action-button" id="next-btn" onclick="nextQuestion()">下一題</button>
+        </div>
+        
+        <div id="feedback-area"></div>
+        
+        <div id="solution-area">
+            <h3>--- 參考答案 ---</h3>
+            <div id="solution-text"></div>
+        </div>
+
+    </div>
+
+<script>
+    // JavaScript 邏輯部分保持不變
+    const questionDisplay = document.getElementById('question-display');
+    const expressionInput = document.getElementById('expression-input');
+    const feedbackArea = document.getElementById('feedback-area');
+    const solutionText = document.getElementById('solution-text');
+    let currentNumbers = [];
+    let allSolutions = new Set();
+    function onButtonPress(char){if(char==='C'){expressionInput.value=''}else if(char==='←'){expressionInput.value=expressionInput.value.slice(0,-1)}else{expressionInput.value+=char}}
+    function nextQuestion(){currentNumbers=Array.from({length:4},()=>Math.floor(Math.random()*13)+1);questionDisplay.textContent=currentNumbers.join(', ');expressionInput.value='';feedbackArea.textContent='';solutionText.textContent='';allSolutions=solve()}
+    function checkAnswer(){const userExpr=expressionInput.value;const usedNumsStr=userExpr.replace(/[()+\-×÷]/g,' ').match(/\d+/g)||[];const usedNums=usedNumsStr.map(Number).sort();const correctNums=[...currentNumbers].sort();if(JSON.stringify(usedNums)!==JSON.stringify(correctNums)){feedbackArea.textContent='不正確！使用的數字不對喔！';feedbackArea.style.color='#dc3545';showSolutions();return}try{const evalExpr=userExpr.replace(/×/g,'*').replace(/÷/g,'/');if(/[^0-9()+\-*/.\s]/.test(evalExpr)){throw new Error("包含無效字元")}const result=eval(evalExpr);if(Math.abs(result-24)<1e-9){feedbackArea.textContent='正確！恭喜你！';feedbackArea.style.color='#28a745'}else{feedbackArea.textContent=`不正確！你的答案是 ${Number(result.toFixed(2))}`;feedbackArea.style.color='#dc3545'}}catch(e){feedbackArea.textContent='不正確！算式有誤！';feedbackArea.style.color='#dc3545'}showSolutions()}
+    function showSolutions(){if(allSolutions.size>0){solutionText.textContent=[...allSolutions].sort().join('\n')}else{solutionText.textContent='沒有解'}}
+    function solve(){const solutions=new Set();const ops=['+','-','*','/'];function getPermutations(arr){if(arr.length===1)return[arr];const perms=[];for(let i=0;i<arr.length;i++){const currentNum=arr[i];const remaining=[...arr.slice(0,i),...arr.slice(i+1)];const remainingPerms=getPermutations(remaining);for(let j=0;j<remainingPerms.length;j++){perms.push([currentNum,...remainingPerms[j]])}}return perms}const numPerms=[...new Set(getPermutations(currentNumbers).map(p=>p.join(',')))].map(s=>s.split(',').map(Number));for(const p of numPerms){for(const o1 of ops){for(const o2 of ops){for(const o3 of ops){const[n1,n2,n3,n4]=p;const patterns=[`(${n1} ${o1} ${n2}) ${o2} (${n3} ${o3} ${n4})`,`(((${n1} ${o1} ${n2}) ${o2} ${n3}) ${o3} ${n4})`,`((${n1} ${o1} ${n2}) ${o2} ${n3}) ${o3} ${n4}`,`(${n1} ${o1} (${n2} ${o2} ${n3})) ${o3} ${n4}`,`${n1} ${o1} ((${n2} ${o2} ${n3}) ${o3} ${n4})`,`${n1} ${o1} (${n2} ${o2} (${n3} ${o3} ${n4}))`];for(const pattern of patterns){try{if(Math.abs(eval(pattern)-24)<1e-9){solutions.add(pattern.replace(/\*/g,'×').replace(/\//g,'÷'))}}catch(e){}}}}}}return solutions}
+    window.onload=nextQuestion;
+</script>
+
+</body>
+</html>
